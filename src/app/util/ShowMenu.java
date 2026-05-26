@@ -1,13 +1,8 @@
 package app.util;
 
-import java.util.ArrayList;
-import app.classes.*;
-
 public class ShowMenu {
 
     public void showMenu() {
-        
-        ArrayList<Account> accounts = AccountRepository.load();
 
         System.out.print("""
         ╔════════════════════════════════════════════════╗
