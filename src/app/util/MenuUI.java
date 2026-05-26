@@ -1,0 +1,28 @@
+package app.util;
+
+public class MenuUI {
+    
+    public void showMenuUI() {
+        System.out.print("""
+        ╔════════════════════════════════════════════════╗
+        ║            BANK MANAGEMENT SYSTEM              ║
+        ╚════════════════════════════════════════════════╝    
+        """);
+        System.out.println();
+        System.out.println("    Logged in as: Jemuel");
+        System.out.println();
+
+        System.out.println("┌───────────────────────────────────────────────┐");
+        System.out.println("└───────────────────────────────────────────────┘\n");
+
+        System.out.print("""
+            [1] Open Account
+            [2] Balance Inquiry
+            [3] Deposit
+            [4] Withdraw
+            [5] Account Details
+            [6] Logout
+            [7] Exit\n
+        """);
+    }
+}

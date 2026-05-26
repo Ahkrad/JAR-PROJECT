@@ -36,11 +36,11 @@ public class OpenAccount {
             } 
         }
 
-        System.out.print("  Account Email: ");
+        System.out.print("  Email: ");
         String accountEmail = sc.nextLine();
         System.out.print("  Account Type (Savings/Current): ");
         String accountType = sc.nextLine();
-        System.out.print("  Account PIN: ");
+        System.out.print("  PIN: ");
         String accountPin = sc.nextLine();
 
         String accountNumber = AccountRepository.generateAccountNumber();

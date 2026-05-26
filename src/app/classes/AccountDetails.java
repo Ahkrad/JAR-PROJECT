@@ -4,18 +4,31 @@ import app.util.*;
 import java.util.Scanner;
 
 public class AccountDetails {
-    
+
+    AccountDetailsUI accountDetailsUI = new AccountDetailsUI();
+    PinAuthenticator pinAuthenticator = new PinAuthenticator();
+
     public void showAccountDetails(Scanner sc, Screen scrn) {
+
+        scrn.clearScreen();
+        accountDetailsUI.showAccountDetailsHeaderUI();
+
+        if (AccountRepository.isEmpty()) {
+            accountDetailsUI.showNoAccountsUI();
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+            }
+            return;
+        }
 
         Account foundAccount = null;
 
         while (foundAccount == null) {
             scrn.clearScreen();
-            System.out.println("""
-            ╔═════════════════════════════════════════╗
-            ║             ACCOUNT DETAILS             ║
-            ╚═════════════════════════════════════════╝
-            """);
+            accountDetailsUI.showAccountDetailsHeaderUI();
+
             System.out.print("  Account Number: ");
             String accountNumber = sc.nextLine();
 
@@ -23,12 +36,9 @@ public class AccountDetails {
 
             if (foundAccount == null) {
                 scrn.clearScreen();
-                System.out.println("""
-                ╔═════════════════════════════════════════╗
-                ║             ACCOUNT DETAILS             ║
-                ╚═════════════════════════════════════════╝
-                """);
-                System.out.print("  Account not found. Please try again.\n");
+                accountDetailsUI.showAccountDetailsHeaderUI();
+                accountDetailsUI.showAccountNotFoundUI();
+
                 try {
                     Thread.sleep(1000);
                 } catch (InterruptedException ie) {
@@ -37,20 +47,11 @@ public class AccountDetails {
             }
         }
 
+        if (!pinAuthenticator.authenticate(sc, scrn, foundAccount, accountDetailsUI::showAccountDetailsHeaderUI)) return;
+
         scrn.clearScreen();
-        System.out.println("""
-        ╔═════════════════════════════════════════╗
-        ║             ACCOUNT DETAILS             ║ 
-        ╚═════════════════════════════════════════╝
-        """);
-        System.out.println("────────────────────────────────────────");
-        System.out.println("Account Number  : " + foundAccount.getAccountNumber());
-        System.out.println("Account Name    : " + foundAccount.getAccountName());
-        System.out.println("Sex             : " + foundAccount.getAccountSex());
-        System.out.println("Age             : " + foundAccount.getAccountAge());
-        System.out.println("Email           : " + foundAccount.getAccountEmail());
-        System.out.println("Account Type    : " + foundAccount.getAccountType());
-        System.out.println("Balance         : P" + foundAccount.getAccountBalance());
-        System.out.println("────────────────────────────────────────");
+        accountDetailsUI.showAccountDetailsHeaderUI();
+        accountDetailsUI.showAccountDetailsInfoUI(foundAccount.getAccountNumber(), foundAccount.getAccountName(), foundAccount.getAccountSex(), foundAccount.getAccountAge(), foundAccount.getAccountEmail(), foundAccount.getAccountType(), foundAccount.getAccountBalance()
+        );
     }
 }

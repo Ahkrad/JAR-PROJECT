@@ -1,21 +1,34 @@
 package app.classes;
 
 import java.util.Scanner;
-import app.util.Screen;
+import app.util.*;
 
 public class BalanceInquiry {
-    
+
+    BalanceInquiryUI balanceInquiryUI = new BalanceInquiryUI();
+    PinAuthenticator pinAuthenticator = new PinAuthenticator();
+
     public void checkBalance(Scanner sc, Screen scrn) {
+        
+        scrn.clearScreen();
+        balanceInquiryUI.showBalanceInquiryHeaderUI();
+
+        if (AccountRepository.isEmpty()) {
+            balanceInquiryUI.showNoAccountsUI();
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+            }
+            return;
+        }
 
         Account foundAccount = null;
 
         while (foundAccount == null) {
             scrn.clearScreen();
-            System.out.print("""
-            ╔════════════════════════════════════════════════╗
-            ║                 CHECK BALANCE                  ║
-            ╚════════════════════════════════════════════════╝
-            \n""");
+            balanceInquiryUI.showBalanceInquiryHeaderUI();
+
             System.out.print("  Account Number: ");
             String accountNumber = sc.nextLine();
 
@@ -23,12 +36,9 @@ public class BalanceInquiry {
 
             if (foundAccount == null) {
                 scrn.clearScreen();
-                System.out.print("""
-                ╔════════════════════════════════════════════════╗
-                ║                 CHECK BALANCE                  ║
-                ╚════════════════════════════════════════════════╝
-                \n""");
-                System.out.print("  Account not found. Please try again.\n");
+                balanceInquiryUI.showBalanceInquiryHeaderUI();
+                balanceInquiryUI.showAccountNotFoundUI();
+
                 try {
                     Thread.sleep(1000);
                 } catch (InterruptedException ie) {
@@ -37,16 +47,10 @@ public class BalanceInquiry {
             }
         }
 
+        if (!pinAuthenticator.authenticate(sc, scrn, foundAccount, balanceInquiryUI::showBalanceInquiryHeaderUI)) return;
+
         scrn.clearScreen();
-        System.out.print("""
-        ╔════════════════════════════════════════════════╗
-        ║                 CHECK BALANCE                  ║
-        ╚════════════════════════════════════════════════╝
-        """);
-        System.out.println("\n┌───────────────────────────────────────────────┐");
-        System.out.printf("│ %-18s: %-25s │%n", "Account Number", foundAccount.getAccountNumber());
-        System.out.printf("│ %-18s: %-25s │%n", "Account Name",   foundAccount.getAccountName());
-        System.out.printf("│ %-18s: P%-24.2f │%n", "Account Balance", foundAccount.getAccountBalance());
-        System.out.println("└───────────────────────────────────────────────┘");
+        balanceInquiryUI.showBalanceInquiryHeaderUI();
+        balanceInquiryUI.showBalanceInfoUI(foundAccount.getAccountNumber(), foundAccount.getAccountName(), foundAccount.getAccountBalance());
     }
 }

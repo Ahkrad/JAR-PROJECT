@@ -1,9 +1,0 @@
-1000
-Jemuel
-Male
-18
-Jemuel@gmail.com
-Savings
-123
-5000.0
----

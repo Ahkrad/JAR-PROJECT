@@ -5,53 +5,45 @@ import java.util.Scanner;
 import app.util.*;
 
 public class Deposit {
+
+    DepositUI depositUI = new DepositUI();
+    PinAuthenticator pinAuthenticator = new PinAuthenticator();
     
     public void depositBalance(Scanner sc, Screen scrn) {
         
         scrn.clearScreen();
+        depositUI.showDepositHeaderUI();
 
-        System.out.print("""
-        ╔════════════════════════════════════════════════╗
-        ║                    DEPOSIT                     ║
-        ╚════════════════════════════════════════════════╝
-        """);
-        System.out.print("\n    Account Number: ");
+        System.out.print("\n  Account Number: ");
         String accountNumber = sc.nextLine();
 
         Account foundAccount = AccountRepository.findByNumber(accountNumber);
 
         if (foundAccount != null) {
+            if (!pinAuthenticator.authenticate(sc, scrn, foundAccount, depositUI::showDepositHeaderUI)) return;
+
             double depositAmount;
 
             while (true) {
                 scrn.clearScreen();
-                System.out.print("""
-                ╔════════════════════════════════════════════════╗
-                ║                    DEPOSIT                     ║
-                ╚════════════════════════════════════════════════╝
-                """);
-                System.out.print("\n┌────────────────────────────────────────────────┐\n");
-                System.out.printf("│ %-18s: %-26s │%n", "Account Number", foundAccount.getAccountNumber());
-                System.out.printf("│ %-18s: P%-25.2f │%n", "Account Balance", foundAccount.getAccountBalance());
-                System.out.println("└────────────────────────────────────────────────┘\n");
+
+                depositUI.showDepositHeaderUI();
+
+                depositUI.showAccountInfoUI(foundAccount.getAccountNumber(), foundAccount.getAccountBalance());
                 
                 System.out.print("  Deposit Amount: ");
 
                 try {
                     depositAmount = sc.nextDouble();
+                    
                     sc.nextLine();
 
                     if (depositAmount <= 0) {
                         scrn.clearScreen();
-                        System.out.print("""
-                        ╔════════════════════════════════════════════════╗
-                        ║                    DEPOSIT                     ║
-                        ╚════════════════════════════════════════════════╝
-                        """);
-                        System.out.print("\n┌────────────────────────────────────────────────┐\n");
-                        System.out.printf("│ %-18s: %-26s │%n", "Account Number", foundAccount.getAccountNumber());
-                        System.out.printf("│ %-18s: P%-25.2f │%n", "Account Balance", foundAccount.getAccountBalance());
-                        System.out.println("└────────────────────────────────────────────────┘\n");
+
+                        depositUI.showDepositHeaderUI();
+
+                        depositUI.showAccountInfoUI(foundAccount.getAccountNumber(), foundAccount.getAccountBalance());
 
                         System.out.print("  Please enter valid amount.");
 
@@ -65,15 +57,10 @@ public class Deposit {
                     }
                 } catch(InputMismatchException e) {
                     scrn.clearScreen();
-                    System.out.print("""
-                    ╔════════════════════════════════════════════════╗
-                    ║                    DEPOSIT                     ║
-                    ╚════════════════════════════════════════════════╝
-                    """);
-                    System.out.print("\n┌────────────────────────────────────────────────┐\n");
-                    System.out.printf("│ %-18s: %-26s │%n", "Account Number", foundAccount.getAccountNumber());
-                    System.out.printf("│ %-18s: P%-25.2f │%n", "Account Balance", foundAccount.getAccountBalance());
-                    System.out.println("└────────────────────────────────────────────────┘\n");
+                    
+                    depositUI.showDepositHeaderUI();
+
+                    depositUI.showAccountInfoUI(foundAccount.getAccountNumber(), foundAccount.getAccountBalance());
 
                     System.out.print("  Please enter valid amount.");
 
@@ -89,19 +76,13 @@ public class Deposit {
             foundAccount.deposit(depositAmount);
             AccountRepository.updateAccount(foundAccount);
             
-            System.out.println("\n┌───────────────────────────────────────────────┐");
-            System.out.println("│               DEPOSIT SUCCESSFUL              │");
-            System.out.println("└───────────────────────────────────────────────┘");
-            System.out.print("\n┌───────────────────────────────────────────────┐\n");
-            System.out.printf("│ %-18s: %-25s │%n", "Account Number", foundAccount.getAccountNumber());
-            System.out.printf("│ %-18s: %-25s │%n", "Account Name",   foundAccount.getAccountName());
-            System.out.printf("│ %-18s: P%-24.2f │%n", "Account Balance", foundAccount.getAccountBalance());
-            System.out.println("└───────────────────────────────────────────────┘");
+            depositUI.showDepositSuccessHeaderUI();
+            
+            depositUI.showDepositAccountSuccessInfoUI(foundAccount.getAccountNumber(), depositAmount, foundAccount.getAccountBalance());
+
             AccountRepository.updateAccount(foundAccount);
         } else {
-            System.out.println("\n┌───────────────────────────────────────────────┐");
-            System.out.println("│               ACCOUNT NOT FOUND               │");
-            System.out.println("└───────────────────────────────────────────────┘");
+            depositUI.showDepositAccountNotFoundHeaderUI();
         }
     }
 }

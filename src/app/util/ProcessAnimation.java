@@ -1,10 +1,8 @@
 package app.util;
 
-import java.util.ArrayList;
-import app.classes.Account;
-import app.classes.AccountRepository;
-
 public class ProcessAnimation {
+
+    MenuUI menuUI = new MenuUI();
 
     public void loginProcessAnimation(String message, Screen scrn) {
         scrn.clearScreen();
@@ -30,49 +28,24 @@ public class ProcessAnimation {
         }
     }
 
-    public void menuProcessAnimation(String message, Screen scrn) {
+    public void logoutProcessAnimation(String message, Screen scrn) {
 
         scrn.clearScreen();
 
-        ArrayList<Account> accounts = AccountRepository.load();
+        menuUI.showMenuUI();
 
-        System.out.print("""
-        ╔════════════════════════════════════════════════╗
-        ║            BANK MANAGEMENT SYSTEM              ║
-        ╚════════════════════════════════════════════════╝    
-        """);
-        System.out.println();
-        System.out.println("    Logged in as: Jemuel");
-        System.out.println();
-
-        // TABLE HEADER
-        System.out.println("┌───────────────────────────────────────────────┐");
-        System.out.printf("│ %-12s │ %-15s │ %-12s │%n", "Account No", "Name", "Balance");
-        System.out.println("─────────────────────────────────────────────────");
-
-        if (accounts.isEmpty()) {
-            System.out.println("│              No accounts found.               │");
-        } else {
-            for (Account acc : accounts) {
-                Account found = AccountRepository.findByNumber(acc.getAccountNumber());
-
-                if (found != null) {
-                    System.out.printf("│ %-12s │ %-15s │ P%-11.2f │%n", found.getAccountNumber(), found.getAccountName(), found.getAccountBalance());
-                }
-            }
+        try {
+            Thread.sleep(1500);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
+    }
 
-        System.out.println("└───────────────────────────────────────────────┘\n");
+    public void menuProcessAnimation(String message, Screen scrn) {
+        
+        scrn.clearScreen();
 
-        System.out.print("""
-            [1] Open Account
-            [2] Balance Inquiry
-            [3] Deposit
-            [4] Withdraw
-            [5] Account Details
-            [6] Logout
-            [7] Exit\n
-        """);
+        menuUI.showMenuUI();
 
         for (int i = 0; i <= 100; i += 5) {
             int filled = i / 5;
@@ -90,6 +63,14 @@ public class ProcessAnimation {
 
     public void exitProcessAnimation(Screen scrn) {
 
+        menuUI.showMenuUI();
+
+        System.out.print("""
+		┌────────────────────────────────────┐
+		│   Thank you for banking with us.   │
+		└────────────────────────────────────┘
+		\n""");
+
         String[] frames = {
             "S Y S T E M   L O G G I N G   O U T",
             "S y S t e M   L o G G i n G   O U t",
@@ -99,15 +80,12 @@ public class ProcessAnimation {
             "S y s t e m   l o g g i n g   o u t",
             "s y s t e m   l o g g i n g   o u t",
             ". . . . . . . . . . . . . . . . . . .",
-            "          [ EXITING.  ]               ",
-            "          [ EXITING.  ]               ",
-            "          [ EXITING.. ]               ",
-            "          [ EXITING.. ]               ",
-            "          [ EXITING...]               ",
-            "          [ EXITING...]               "
+            "            [ EXITING.  ]             ",
+            "            [ EXITING.. ]             ",
+            "            [ EXITING...]             "
         };
 
-        for (int i = 0; i < 14; i++) {
+        for (int i = 0; i < 11; i++) {
             System.out.print("\r" + frames[i % frames.length]);
 
             try {

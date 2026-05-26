@@ -2,57 +2,43 @@ package app.classes;
 
 import java.util.InputMismatchException;
 import java.util.Scanner;
-import app.util.Screen;
+import app.util.*;
 
 public class Withdraw {
+
+    WithdrawUI withdrawUI = new WithdrawUI();
+    PinAuthenticator pinAuthenticator = new PinAuthenticator();
     
     public void withdrawBalance(Scanner sc, Screen scrn) {
-
+        
         scrn.clearScreen();
+        withdrawUI.showWithdrawHeaderUI();
 
-        System.out.print("""
-        ╔═════════════════════════════════════════════════╗
-        ║                    WITHDRAW                     ║
-        ╚═════════════════════════════════════════════════╝
-        """);
-
-        System.out.print("\n    Account Number: ");
+        System.out.print("\n  Account Number: ");
         String accountNumber = sc.nextLine();
 
         Account foundAccount = AccountRepository.findByNumber(accountNumber);
 
         if (foundAccount != null) {
-            double depositAmount;
+            if (!pinAuthenticator.authenticate(sc, scrn, foundAccount, withdrawUI::showWithdrawHeaderUI)) return;
+
+            double withdrawAmount;
 
             while (true) {
                 scrn.clearScreen();
-                System.out.print("""
-                ╔═════════════════════════════════════════════════╗
-                ║                    WITHDRAW                     ║
-                ╚═════════════════════════════════════════════════╝
-                """);
-                System.out.print("\n┌────────────────────────────────────────────────┐\n");
-                System.out.printf("│ %-18s: %-26s │%n", "Account Number", foundAccount.getAccountNumber());
-                System.out.printf("│ %-18s: P%-25.2f │%n", "Account Balance", foundAccount.getAccountBalance());
-                System.out.println("└────────────────────────────────────────────────┘\n");
+                withdrawUI.showWithdrawHeaderUI();
+                withdrawUI.showAccountInfoUI(foundAccount.getAccountNumber(), foundAccount.getAccountBalance());
                 
                 System.out.print("  Withdraw Amount: ");
 
                 try {
-                    depositAmount = sc.nextDouble();
+                    withdrawAmount = sc.nextDouble();
                     sc.nextLine();
 
-                    if (depositAmount <= 0) {
+                    if (withdrawAmount <= 0) {
                         scrn.clearScreen();
-                        System.out.print("""
-                        ╔═════════════════════════════════════════════════╗
-                        ║                    WITHDRAW                     ║
-                        ╚═════════════════════════════════════════════════╝
-                        """);
-                        System.out.print("\n┌────────────────────────────────────────────────┐\n");
-                        System.out.printf("│ %-18s: %-26s │%n", "Account Number", foundAccount.getAccountNumber());
-                        System.out.printf("│ %-18s: P%-25.2f │%n", "Account Balance", foundAccount.getAccountBalance());
-                        System.out.println("└────────────────────────────────────────────────┘\n");
+                        withdrawUI.showWithdrawHeaderUI();
+                        withdrawUI.showAccountInfoUI(foundAccount.getAccountNumber(), foundAccount.getAccountBalance());
 
                         System.out.print("  Please enter a valid amount.\n");
                         try {
@@ -61,17 +47,11 @@ public class Withdraw {
                             Thread.currentThread().interrupt();
                         }
 
-                    } else if (depositAmount > foundAccount.getAccountBalance()) {
+                    } else if (withdrawAmount > foundAccount.getAccountBalance()) {
                         scrn.clearScreen();
-                        System.out.print("""
-                        ╔═════════════════════════════════════════════════╗
-                        ║                    WITHDRAW                     ║
-                        ╚═════════════════════════════════════════════════╝
-                        """);
-                        System.out.print("\n┌────────────────────────────────────────────────┐\n");
-                        System.out.printf("│ %-18s: %-26s │%n", "Account Number", foundAccount.getAccountNumber());
-                        System.out.printf("│ %-18s: P%-25.2f │%n", "Account Balance", foundAccount.getAccountBalance());
-                        System.out.println("└────────────────────────────────────────────────┘\n");
+                        withdrawUI.showWithdrawHeaderUI();
+                        withdrawUI.showAccountInfoUI(foundAccount.getAccountNumber(), foundAccount.getAccountBalance());
+
 
                         System.out.print("  Insufficient balance. Please enter a lower amount.\n");
                         try {
@@ -84,15 +64,8 @@ public class Withdraw {
                     }
                 } catch(InputMismatchException e) {
                     scrn.clearScreen();
-                    System.out.print("""
-                    ╔═════════════════════════════════════════════════╗
-                    ║                    WITHDRAW                     ║
-                    ╚═════════════════════════════════════════════════╝
-                    """);
-                    System.out.print("\n┌────────────────────────────────────────────────┐\n");
-                    System.out.printf("│ %-18s: %-26s │%n", "Account Number", foundAccount.getAccountNumber());
-                    System.out.printf("│ %-18s: P%-25.2f │%n", "Account Balance", foundAccount.getAccountBalance());
-                    System.out.println("└────────────────────────────────────────────────┘\n");
+                    withdrawUI.showWithdrawHeaderUI();
+                    withdrawUI.showAccountInfoUI(foundAccount.getAccountNumber(), foundAccount.getAccountBalance());
 
                     System.out.print("  Please enter a valid amount.");
 
@@ -105,22 +78,15 @@ public class Withdraw {
                 }
             }
 
-            foundAccount.withdraw(depositAmount);
+            foundAccount.withdraw(withdrawAmount);
             AccountRepository.updateAccount(foundAccount);
-            
-            System.out.println("\n┌────────────────────────────────────────────────┐");
-            System.out.println("│               WITHDRAW SUCCESSFUL              │");
-            System.out.println("└────────────────────────────────────────────────┘");
-            System.out.print("\n┌────────────────────────────────────────────────┐\n");
-            System.out.printf("│ %-18s: %-26s │%n", "Account Number", foundAccount.getAccountNumber());
-            System.out.printf("│ %-18s: %-26s │%n", "Account Name",   foundAccount.getAccountName());
-            System.out.printf("│ %-18s: P%-25.2f │%n", "Account Balance", foundAccount.getAccountBalance());
-            System.out.println("└────────────────────────────────────────────────┘");
+
+            withdrawUI.showWithdrawSuccessHeaderUI();
+            withdrawUI.showWithdrawAccountSuccessInfoUI(foundAccount.getAccountNumber(), foundAccount.getAccountName(), withdrawAmount, foundAccount.getAccountBalance());
+
             AccountRepository.updateAccount(foundAccount);
         } else {
-            System.out.println("\n┌────────────────────────────────────────────────┐");
-            System.out.println("│               ACCOUNT NOT FOUND                │");
-            System.out.println("└────────────────────────────────────────────────┘");
+            withdrawUI.showWithdrawAccountNotFoundHeaderUI();
         }
     }
 }

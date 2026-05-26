@@ -11,9 +11,9 @@ public class StartSystem {
     Deposit deposit = new Deposit();
     Withdraw withdraw = new Withdraw();
 	AccountDetails accountDetails = new AccountDetails();
+	MenuUI menuUI = new MenuUI();
     Scanner sc = new Scanner(System.in);
     Screen scrn = new Screen();
-    ShowMenu showMenu = new ShowMenu();
 
     public void startSystem() throws InterruptedException {
 
@@ -29,7 +29,7 @@ public class StartSystem {
 		boolean isRunning = true;
 
 		while (isRunning) {
-			int choice = validateChoice();
+			int choice = validateChoice(sc, scrn);
 			System.out.println();
 			processAnimation.menuProcessAnimation("Loading", scrn);
 
@@ -49,11 +49,13 @@ public class StartSystem {
 				case 3 -> {
 					deposit.depositBalance(sc, scrn);
 					System.out.println();
+					System.out.println();
 					enterToContinue();
 					scrn.clearScreen();
 				}
 				case 4 -> {
 					withdraw.withdrawBalance(sc, scrn);
+					System.out.println();
 					System.out.println();
                     enterToContinue();
 					scrn.clearScreen();
@@ -66,37 +68,15 @@ public class StartSystem {
 				}
 				case 6 -> {
 					scrn.clearScreen();
-					System.out.print("""
-					┌────────────────────────────────────┐
-					│     Logging out. See you soon!     │
-					└────────────────────────────────────┘
-					""");
-					Thread.sleep(2000);
-					scrn.clearScreen();
+					processAnimation.logoutProcessAnimation("Loading", scrn);
 					startSystem();
 					return;
 				}
 				case 7 -> {
 					scrn.clearScreen();
-					System.out.print("""
-					┌────────────────────────────────────┐
-					│   Thank you for banking with us.   │
-					└────────────────────────────────────┘
-					""");
-					System.out.println();
 					processAnimation.exitProcessAnimation(scrn);
 					isRunning = false;
 				}
-                default -> {
-					scrn.clearScreen();
-					System.out.print("""
-					┌────────────────────────────────────────┐
-					│	Invalid choice. Please enter 1-7.	 │
-					└────────────────────────────────────────┘
-					""");
-					Thread.sleep(1300);
-                    scrn.clearScreen();
-                }
             }
 		}
 	}
@@ -106,15 +86,37 @@ public class StartSystem {
         sc.nextLine();
     }
 
-    public int validateChoice() throws InterruptedException {
+    public int validateChoice(Scanner sc, Screen scrn) throws InterruptedException {
 		while (true) {
 			try {
-				showMenu.showMenu();
+				scrn.clearScreen();
+
+				menuUI.showMenuUI();
+
+				System.out.print("Choose options (1-7): ");
+				
 				int choice = sc.nextInt();
 				sc.nextLine();
-				return choice;
+
+
+				if (choice < 1 || choice > 7) {
+					scrn.clearScreen();
+
+					menuUI.showMenuUI();
+
+					System.out.print("Invalid input. Please enter (1-7).");
+					Thread.sleep(1300);
+					scrn.clearScreen();
+				} else {
+					return choice;
+				}
+
 			} catch (InputMismatchException e) {
-				System.out.println("\n[!] Invalid input. Please enter a number.");
+				scrn.clearScreen();
+
+				menuUI.showMenuUI();
+
+				System.out.print("Invalid input. Please enter a number.");
 				sc.nextLine();
 				Thread.sleep(1300);
 				scrn.clearScreen();

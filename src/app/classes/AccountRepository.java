@@ -3,6 +3,14 @@ package app.classes;
 import java.io.*;
 import java.util.ArrayList;
 
+/*███████╗██╗██╗     ███████╗███╗   ███╗ █████╗ ███╗   ██╗ █████╗  ██████╗ ███████╗██████╗ 
+██╔════╝██║██║     ██╔════╝████╗ ████║██╔══██╗████╗  ██║██╔══██╗██╔════╝ ██╔════╝██╔══██╗
+█████╗  ██║██║     █████╗  ██╔████╔██║███████║██╔██╗ ██║███████║██║  ███╗█████╗  ██████╔╝
+██╔══╝  ██║██║     ██╔══╝  ██║╚██╔╝██║██╔══██║██║╚██╗██║██╔══██║██║   ██║██╔══╝  ██╔══██╗
+██║     ██║███████╗███████╗██║ ╚═╝ ██║██║  ██║██║ ╚████║██║  ██║╚██████╔╝███████╗██║  ██║
+╚═╝     ╚═╝╚══════╝╚══════╝╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚═╝  ╚═╝*/
+
+
 public class AccountRepository {
 
     private static final String FILE_PATH;
@@ -146,5 +154,11 @@ public class AccountRepository {
     public static boolean exists(String accountNumber) {
 
         return findByNumber(accountNumber) != null;
+    }
+
+    // This block checks if there is no account
+
+    public static boolean isEmpty() {
+        return load().isEmpty();
     }
 }
