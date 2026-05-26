@@ -11,13 +11,13 @@ public class Deposit {
     
     public void depositBalance(Scanner sc, Screen scrn) {
         
-        scrn.clearScreen();
+        scrn.clearScreen(); 
         depositUI.showDepositHeaderUI();
 
         System.out.print("\n  Account Number: ");
         String accountNumber = sc.nextLine();
 
-        Account foundAccount = AccountRepository.findByNumber(accountNumber);
+	Account foundAccount = AccountRepository.findByNumber(accountNumber);
 
         if (foundAccount != null) {
             if (!pinAuthenticator.authenticate(sc, scrn, foundAccount, depositUI::showDepositHeaderUI)) return;
